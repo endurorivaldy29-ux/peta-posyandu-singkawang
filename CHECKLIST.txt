@@ -1,0 +1,10 @@
+CHECKLIST SEBELUM PUBLIKASI
+[ ] Data Google Sheets hanya berisi data agregat dan boleh dipublikasikan.
+[ ] Kolom kode_desa terisi dan cocok dengan kode pada GeoJSON.
+[ ] Header kolom sesuai README_ID.md.
+[ ] URL Publish to web CSV sudah ditempel pada config.js.
+[ ] Peta menampilkan 26 poligon.
+[ ] Uji minimal 3 kelurahan berbeda.
+[ ] Uji filter Januari dan Oktober.
+[ ] Bandingkan angka pada dashboard dengan sumber resmi.
+[ ] Dapatkan persetujuan internal sebelum menyebarkan URL dashboard.

@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0d6257">
+  <title>Peta Posyandu Kota Singkawang 2026</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-mark">✚</div>
+    <div class="brand-copy"><div class="eyebrow">DINAS KESEHATAN KOTA SINGKAWANG</div><h1 id="appTitle">Peta Posyandu Kota Singkawang</h1><div class="subhead">Dashboard pemantauan cakupan Posyandu · Tahun 2026</div></div>
+    <div class="header-meta"><span class="live-dot"></span><span id="dataStatus">Memuat data…</span></div>
+  </header>
+  <main class="page">
+    <section class="toolbar">
+      <div class="filters">
+        <label>Tahun<select id="yearFilter"><option value="2026">2026</option></select></label>
+        <label>Bulan<select id="monthFilter"><option value="all">Semua bulan</option><option value="1">Januari</option><option value="2">Februari</option><option value="3">Maret</option><option value="4">April</option><option value="5">Mei</option><option value="6">Juni</option><option value="7">Juli</option><option value="8">Agustus</option><option value="9">September</option><option value="10">Oktober</option><option value="11">November</option><option value="12">Desember</option></select></label>
+        <label>Indikator warna peta<select id="mapMetric"><option value="Ditimbang">Jumlah Ditimbang</option><option value="Tidak_Ditimbang">Tidak Ditimbang</option><option value="Stunting">Stunting</option><option value="Gizi Kurang">Gizi Kurang</option><option value="Gizi Buruk">Gizi Buruk</option></select></label>
+      </div>
+      <button id="resetBtn" class="btn-ghost">Tampilkan seluruh kota</button>
+    </section>
+    <section class="kpis">
+      <article class="kpi"><div class="kpi-label">Balita ditimbang</div><div class="kpi-value" id="kpiDitimbang">—</div><div class="kpi-foot">Jumlah pada periode terpilih</div></article>
+      <article class="kpi"><div class="kpi-label">Tidak ditimbang</div><div class="kpi-value" id="kpiTidak">—</div><div class="kpi-foot">Jumlah pada periode terpilih</div></article>
+      <article class="kpi"><div class="kpi-label">Stunting</div><div class="kpi-value" id="kpiStunting">—</div><div class="kpi-foot">Jumlah tercatat</div></article>
+      <article class="kpi"><div class="kpi-label">Gizi kurang</div><div class="kpi-value" id="kpiKurang">—</div><div class="kpi-foot">Jumlah tercatat</div></article>
+      <article class="kpi"><div class="kpi-label">Gizi buruk</div><div class="kpi-value" id="kpiBuruk">—</div><div class="kpi-foot">Jumlah tercatat</div></article>
+    </section>
+    <section class="main-grid">
+      <article class="panel map-panel">
+        <div class="panel-head"><div><div class="eyebrow">SEBARAN WILAYAH</div><h2>Peta Kelurahan</h2><p>Klik poligon untuk memilih kelurahan dan melihat detailnya.</p></div><span class="pill" id="selectedPill">Seluruh Kota</span></div>
+        <div id="map"></div>
+        <div class="map-legend"><span>Rendah</span><i class="grad"></i><span>Tinggi</span><span class="legend-selected">Terpilih</span></div>
+      </article>
+      <aside class="panel detail-panel">
+        <div class="panel-head"><div><div class="eyebrow">RINGKASAN WILAYAH</div><h2 id="detailTitle">Seluruh Kota Singkawang</h2><p id="detailSub">Pilih salah satu kelurahan pada peta.</p></div></div>
+        <div class="detail-stats">
+          <div><span>Ditimbang</span><strong id="dDitimbang">—</strong></div>
+          <div><span>Tidak ditimbang</span><strong id="dTidak">—</strong></div>
+          <div><span>Stunting</span><strong id="dStunting">—</strong></div>
+          <div><span>Gizi kurang</span><strong id="dKurang">—</strong></div>
+          <div><span>Gizi buruk</span><strong id="dBuruk">—</strong></div>
+          <div><span>Jumlah Posyandu</span><strong id="dPosyandu">—</strong></div>
+        </div>
+        <div class="detail-note" id="detailNote">Data ditampilkan sesuai filter bulan di atas. Pilihan “Semua bulan” menjumlahkan seluruh catatan bulanan, bukan jumlah individu unik.</div>
+      </aside>
+    </section>
+    <section class="charts-grid">
+      <article class="panel chart-panel"><div class="panel-head"><div><div class="eyebrow">TREN BULANAN</div><h2>Perkembangan indikator</h2></div></div><div class="chart-wrap"><canvas id="trendChart"></canvas></div></article>
+      <article class="panel chart-panel"><div class="panel-head"><div><div class="eyebrow">KOMPOSISI</div><h2>Indikator gizi</h2></div></div><div class="chart-wrap"><canvas id="nutritionChart"></canvas></div></article>
+    </section>
+    <section class="panel table-panel">
+      <div class="panel-head"><div><div class="eyebrow">RINCIAN DATA</div><h2>Rekap per kelurahan</h2><p>Pilih nama kelurahan untuk memusatkan peta dan ringkasan.</p></div><input id="searchKel" class="search" placeholder="Cari kelurahan…"></div>
+      <div class="table-scroll"><table><thead><tr><th>Kelurahan</th><th>Kecamatan</th><th>Ditimbang</th><th>Tidak ditimbang</th><th>Stunting</th><th>Gizi kurang</th><th>Gizi buruk</th></tr></thead><tbody id="kelTable"></tbody></table></div>
+    </section>
+    <footer>Dashboard prototipe · Sumber data: Google Sheets / data Posyandu · Dinas Kesehatan Kota Singkawang</footer>
+  </main>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="./config.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
