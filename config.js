@@ -7,6 +7,6 @@ window.APP_CONFIG = {
   YEAR: 2026,
   GEOJSON_URL: "./data/kelurahan_singkawang.geojson",
   SAMPLE_CSV_URL: "./data/data_posyandu_contoh.csv",
-  SHEET_CSV_URL: "https://docs.google.com/spreadsheets/d/1qnKgPYlLgkTw8ac5n0wEjzfie6m3vg-Mc416Q4IrV84/edit?usp=sharing", // contoh: https://docs.google.com/spreadsheets/d/e/....../pub?output=csv
+  SHEET_CSV_URL: "./data/data_posyandu_contoh.csv", // contoh: https://docs.google.com/spreadsheets/d/e/....../pub?output=csv
   REFRESH_MINUTES: 15
 };
