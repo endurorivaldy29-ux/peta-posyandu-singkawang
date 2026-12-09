@@ -134,7 +134,7 @@
       if(missing.length)console.warn("Kode kelurahan pada data yang tidak cocok dengan GeoJSON:",missing);
       $("dataStatus").textContent=cfg.SHEET_CSV_URL?"Data Google Sheets":"Data contoh lokal";
       map=L.map("map",{scrollWheelZoom:false,zoomControl:true});
-      L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",{attribution:'&copy; OpenStreetMap &copy; CARTO',subdomains:"abcd",maxZoom:19}).addTo(map);
+      L.tileLayer("https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png?key=cb1_5ngd_1_a14066f0d70a17b3a69ae5cb",{attribution:'&copy; OpenStreetMap &copy; CARTO',subdomains:"abcd",maxZoom:19}).addTo(map);
       redrawMap(); updateDetail();
       $("monthFilter").addEventListener("change",()=>{redrawMap();updateDetail();});
       $("yearFilter").addEventListener("change",()=>{redrawMap();updateDetail();});
