@@ -11,11 +11,11 @@
 </head>
 <body class="looker-page">
   <header class="topbar">
-    <div class="brand-mark">✚</div>
+    <div class="brand-mark" aria-hidden="true">✚</div>
     <div class="brand-copy">
-      <div class="eyebrow">DINAS KESEHATAN DAN KELUARGA BERENCANA KOTA SINGKAWANG</div>
-      <h1 id="appTitle">Peta Posyandu Kota Singkawang</h1>
-      <div class="subhead">Pemantauan indikator Posyandu berdasarkan wilayah</div>
+      <div class="eyebrow">DINAS KESEHATAN DAN KELUARGA BERENCANA</div>
+      <h1 id="appTitle">DASHBOARD PETA POSYANDU</h1>
+      <div class="subhead" id="periodLabel">KOTA SINGKAWANG · TAHUN 2026</div>
     </div>
     <div class="header-meta"><span class="live-dot"></span><span id="dataStatus">Memuat data…</span></div>
   </header>
@@ -54,17 +54,17 @@
     </section>
 
     <section class="kpis looker-kpis" aria-label="Indikator Posyandu">
-      <article class="kpi"><div class="kpi-label">Balita ditimbang</div><div class="kpi-value" id="kpiDitimbang">—</div><div class="kpi-foot">Jumlah pada periode terpilih</div></article>
-      <article class="kpi"><div class="kpi-label">Tidak ditimbang</div><div class="kpi-value" id="kpiTidak">—</div><div class="kpi-foot">Jumlah pada periode terpilih</div></article>
-      <article class="kpi"><div class="kpi-label">Stunting</div><div class="kpi-value" id="kpiStunting">—</div><div class="kpi-foot">Jumlah tercatat</div></article>
-      <article class="kpi"><div class="kpi-label">Gizi kurang</div><div class="kpi-value" id="kpiKurang">—</div><div class="kpi-foot">Jumlah tercatat</div></article>
-      <article class="kpi"><div class="kpi-label">Gizi buruk</div><div class="kpi-value" id="kpiBuruk">—</div><div class="kpi-foot">Jumlah tercatat</div></article>
+      <article class="kpi"><div class="kpi-icon icon-blue">⚖</div><div class="kpi-copy"><div class="kpi-label">Balita Ditimbang</div><div class="kpi-value" id="kpiDitimbang">—</div></div></article>
+      <article class="kpi"><div class="kpi-icon icon-green">↗</div><div class="kpi-copy"><div class="kpi-label">Tidak Ditimbang</div><div class="kpi-value" id="kpiTidak">—</div></div></article>
+      <article class="kpi"><div class="kpi-icon icon-orange">▤</div><div class="kpi-copy"><div class="kpi-label">Stunting</div><div class="kpi-value" id="kpiStunting">—</div></div></article>
+      <article class="kpi"><div class="kpi-icon icon-cyan">✚</div><div class="kpi-copy"><div class="kpi-label">Gizi Kurang</div><div class="kpi-value" id="kpiKurang">—</div></div></article>
+      <article class="kpi"><div class="kpi-icon icon-purple">!</div><div class="kpi-copy"><div class="kpi-label">Gizi Buruk</div><div class="kpi-value" id="kpiBuruk">—</div></div></article>
     </section>
 
     <section class="panel looker-map-panel">
       <div class="panel-head">
         <div>
-          <div class="eyebrow">SEBARAN WILAYAH</div>
+          <div class="map-title-band"><span class="map-title-icon">⌖</span><span>PETA SEBARAN KELURAHAN</span></div>
           <h2>Peta Kelurahan Kota Singkawang</h2>
           <p>Klik poligon kelurahan untuk melihat indikator wilayah tersebut. Klik kembali untuk membatalkan pilihan.</p>
         </div>
