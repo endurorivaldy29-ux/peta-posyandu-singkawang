@@ -282,3 +282,8 @@
  .looker-page .village-label-wrap{width:84px!important}
  .looker-page .village-label{font-size:8px!important;max-width:80px!important}
 }
+
+/* Tata letak empat filter: tahun, bulan, kecamatan, dan indikator peta */
+@media(max-width:760px){
+  .looker-toolbar .filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
