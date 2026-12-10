@@ -177,3 +177,49 @@
  .looker-page .village-label{font-size:8px;padding:2px 3px;max-width:98px}
  .looker-page .village-label-wrap{width:100px!important}
 }
+
+/* Peta diperbesar; ruang label dibuat lebih lapang dan mudah dibaca */
+.looker-page .looker-map-panel{padding:12px 14px 10px}
+.looker-page #map{
+  height:clamp(540px,70vh,760px);
+  min-height:540px;
+  background:#f5fbfe;
+}
+.looker-page .village-label-wrap{
+  width:142px!important;
+  height:24px!important;
+  display:flex!important;
+  align-items:center!important;
+  background:transparent!important;
+  border:0!important;
+  white-space:normal!important;
+  pointer-events:none!important;
+  z-index:700!important;
+}
+.looker-page .village-label-wrap.left{justify-content:flex-start;text-align:left}
+.looker-page .village-label-wrap.right{justify-content:flex-end;text-align:right}
+.looker-page .village-label{
+  display:inline-block;
+  max-width:138px;
+  padding:4px 7px;
+  border-radius:6px;
+  background:rgba(255,255,255,.98);
+  border:1px solid #8fc5df;
+  box-shadow:0 1px 5px rgba(7,81,141,.2);
+  color:#064f83;
+  font-size:11px;
+  font-weight:800;
+  line-height:1.2;
+  white-space:normal;
+}
+@media(max-width:760px){
+ .looker-page #map{height:68vh;min-height:500px}
+ .looker-page .village-label-wrap{width:112px!important}
+ .looker-page .village-label{max-width:108px;font-size:9px;padding:3px 4px}
+}
+@media(max-width:480px){
+ .looker-page .looker-map-panel{padding:7px}
+ .looker-page #map{height:72vh;min-height:480px}
+ .looker-page .village-label-wrap{width:92px!important}
+ .looker-page .village-label{max-width:88px;font-size:8px;padding:2px 3px}
+}
