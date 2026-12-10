@@ -156,3 +156,24 @@
 .looker-page .grad{
   background:linear-gradient(90deg,#e8f5fb 0%,#b9e1f0 25%,#79c7df 50%,#299bc5 75%,#07558b 100%);
 }
+
+/* Label nama kelurahan di luar poligon dengan garis penunjuk */
+.looker-page .village-label-wrap{
+  background:transparent!important;border:0!important;white-space:normal!important;
+  display:flex;align-items:center;pointer-events:none!important;z-index:650!important;
+}
+.looker-page .village-label-wrap.left{justify-content:flex-start;text-align:left}
+.looker-page .village-label-wrap.right{justify-content:flex-end;text-align:right}
+.looker-page .village-label{
+  display:inline-block;max-width:108px;padding:3px 5px;border-radius:5px;
+  background:rgba(255,255,255,.96);border:1px solid #a9d5e8;
+  box-shadow:0 1px 4px rgba(7,81,141,.14);color:#07558b;
+  font-size:10px;font-weight:700;line-height:1.15;
+}
+.looker-page .grad{
+  background:linear-gradient(90deg,#dceff8 0%,#a9d6eb 25%,#6db8d8 50%,#2e8dbb 75%,#07558b 100%);
+}
+@media(max-width:480px){
+ .looker-page .village-label{font-size:8px;padding:2px 3px;max-width:98px}
+ .looker-page .village-label-wrap{width:100px!important}
+}
