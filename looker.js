@@ -58,7 +58,7 @@
   }
   function colorFor(value,max) {
     const t=max>0?Math.max(0,Math.min(1,value/max)):0;
-    const colors=["#e8f3ed","#c8e4d8","#9bcdb9","#64a98f","#267b68"];
+    const colors=["#e8f5fb","#b9e1f0","#79c7df","#299bc5","#07558b"];
     return colors[Math.min(4,Math.floor(t*5))];
   }
   function styleFeature(feature) {
@@ -67,7 +67,7 @@
     const values=rowsByVillage().map(x=>x[$("mapMetric").value]||0);
     const max=Math.max(1,...values), metric=$("mapMetric").value;
     const selected=code===selectedCode, value=row?row[metric]||0:0;
-    return {color:selected?"#e58c3e":"#477c70",weight:selected?4:1.4,opacity:1,fillColor:selected?"#f0a75d":colorFor(value,max),fillOpacity:selected ? 0.88 : 0.72};
+    return {color:selected?"#e6a321":"#286b91",weight:selected?3.5:1.5,opacity:1,fillColor:selected?"#ffdc72":colorFor(value,max),fillOpacity:selected ? 0.92 : 0.78};
   }
   function onEachFeature(feature,lyr) {
     const p=feature.properties, code=String(p.kode_desa||"");
