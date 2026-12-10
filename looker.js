@@ -45,6 +45,9 @@
   }
   function updateCards() {
     const s=summarize(filteredRows());
+    const monthNames=["Semua Bulan","Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+    const monthValue=$("monthFilter").value;
+    $("periodLabel").textContent="KOTA SINGKAWANG · "+(monthValue==="all"?"SEMUA BULAN":monthNames[num(monthValue)])+" "+$("yearFilter").value;
     $("kpiDitimbang").textContent=fmt(s.Ditimbang);
     $("kpiTidak").textContent=fmt(s.Tidak_Ditimbang);
     $("kpiStunting").textContent=fmt(s.Stunting);
@@ -92,7 +95,7 @@
   }
   async function init() {
     try {
-      $("appTitle").textContent=cfg.APP_TITLE||"Peta Posyandu Kota Singkawang";
+      $("appTitle").textContent="DASHBOARD PETA POSYANDU";
       [allRows,geojson]=await Promise.all([
         loadRows(),
         fetch(cfg.GEOJSON_URL).then(r=>{if(!r.ok)throw new Error("GeoJSON kelurahan tidak dapat dimuat.");return r.json();})
