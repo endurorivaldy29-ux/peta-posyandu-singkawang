@@ -83,52 +83,34 @@
     if(!map||!layer)return;
     if(labelLayer)labelLayer.remove();
     labelLayer=L.layerGroup().addTo(map);
-    const size=map.getSize(), midX=size.x/2;
-    const districtFeatures=selectedDistrict==="all"?geojson.features:geojson.features.filter(f=>(f.properties?.kecamatan||"")===selectedDistrict);
-    const visibleFeatures=selectedCode?districtFeatures.filter(f=>String(f.properties?.kode_desa||"")===selectedCode):districtFeatures;
+
+    // Tampilan seluruh kota dibuat bersih tanpa label kelurahan.
+    if(selectedDistrict==="all")return;
+
+    const districtFeatures=geojson.features.filter(f=>(f.properties?.kecamatan||"")===selectedDistrict);
+    const visibleFeatures=selectedCode
+      ? districtFeatures.filter(f=>String(f.properties?.kode_desa||"")===selectedCode)
+      : districtFeatures;
     const escapeHtml=s=>String(s).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
-    const items=visibleFeatures.map(feature=>{
+    visibleFeatures.forEach(feature=>{
       const p=feature.properties||{};
+      const name=String(p.kelurahan||p.nama_objek||"Kelurahan");
       const bounds=L.geoJSON(feature).getBounds();
       const center=map.latLngToLayerPoint(bounds.getCenter());
-      return {name:String(p.kelurahan||p.nama_objek||"Kelurahan"),center};
-    });
-    // Semua nama diletakkan pada ujung garis penunjuk. Posisi vertikal dibagi rata
-    // pada kolom kiri/kanan supaya label tidak saling menimpa.
-    ["left","right"].forEach(side=>{
-      const group=items.filter(item=>(item.center.x<midX?"left":"right")===side)
-        .sort((a,b)=>a.center.y-b.center.y);
-      if(!group.length)return;
-      const isLeft=side==="left";
-      const labelW=Math.min(126,Math.max(94,size.x*0.18));
-      const labelH=24;
-      const pad=7, minY=labelH/2+8, maxY=size.y-labelH/2-8;
-      const gap=group.length>1?(maxY-minY)/(group.length-1):0;
-      group.forEach((item,i)=>item.labelY=minY+i*gap);
-      group.forEach(item=>{
-        const labelX=isLeft?pad:size.x-pad;
-        const labelEdgeX=isLeft?labelX+labelW:labelX-labelW;
-        const labelPoint=L.point(labelX,item.labelY);
-        const edge=map.layerPointToLatLng(L.point(labelEdgeX,item.labelY));
-        const anchor=map.layerPointToLatLng(item.center);
-        // Garis siku berakhir tepat di tepi kotak nama kelurahan.
-        const elbowX=isLeft
-          ? Math.max(item.center.x+8,Math.min(labelEdgeX-10,(item.center.x+labelEdgeX)/2))
-          : Math.min(item.center.x-8,Math.max(labelEdgeX+10,(item.center.x+labelEdgeX)/2));
-        const elbow1=map.layerPointToLatLng(L.point(elbowX,item.center.y));
-        const elbow2=map.layerPointToLatLng(L.point(elbowX,item.labelY));
-        L.polyline([anchor,elbow1,elbow2,edge],{
-          color:"#07558b",weight:1.35,opacity:.9,interactive:false
-        }).addTo(labelLayer);
-        L.marker(map.layerPointToLatLng(labelPoint),{
-          interactive:false,keyboard:false,
-          icon:L.divIcon({
-            className:"village-label-wrap "+side,
-            html:'<span class="village-label">'+escapeHtml(item.name)+'</span>',
-            iconSize:[labelW,labelH],iconAnchor:isLeft?[0,labelH/2]:[labelW,labelH/2]
-          })
-        }).addTo(labelLayer);
-      });
+      const sw=map.latLngToLayerPoint(bounds.getSouthWest());
+      const ne=map.latLngToLayerPoint(bounds.getNorthEast());
+      const polygonWidth=Math.abs(ne.x-sw.x);
+      const polygonHeight=Math.abs(sw.y-ne.y);
+      const fontSize=polygonWidth<72||polygonHeight<28?8:9;
+      const labelWidth=Math.max(44,Math.min(116,polygonWidth-6,name.length*(fontSize*0.58)+12));
+      L.marker(map.layerPointToLatLng(center),{
+        interactive:false,keyboard:false,
+        icon:L.divIcon({
+          className:"village-label-inside",
+          html:'<span class="village-name-chip" style="font-size:'+fontSize+'px;max-width:'+labelWidth+'px">'+escapeHtml(name)+'</span>',
+          iconSize:[labelWidth,22],iconAnchor:[labelWidth/2,11]
+        })
+      }).addTo(labelLayer);
     });
   }
   function redrawMap() {
