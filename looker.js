@@ -4,7 +4,7 @@
   const fields = ["Ditimbang","Tidak_Ditimbang","Stunting","Gizi Kurang","Gizi Buruk"];
   const fmt = n => (Number(n)||0).toLocaleString("id-ID");
   const num = v => { const n=Number(String(v ?? "0").replace(",", ".")); return Number.isFinite(n)?n:0; };
-  let allRows=[], geojson, map, layer, selectedCode=null, featuresByCode={};
+  let allRows=[], geojson, map, layer, selectedCode=null, selectedDistrict="all", featuresByCode={};
 
   function normalizeRow(r) {
     const x={...r};
@@ -28,7 +28,7 @@
   }
   function filteredRows(code=selectedCode) {
     const year=num($("yearFilter").value||cfg.YEAR), month=$("monthFilter").value;
-    return allRows.filter(r=>r.Tahun===year&&(month==="all"||r.Bulan===num(month))&&(!code||r.kode_desa===code));
+    return allRows.filter(r=>r.Tahun===year&&(month==="all"||r.Bulan===num(month))&&(selectedDistrict==="all"||r.Kecamatan===selectedDistrict)&&(!code||r.kode_desa===code));
   }
   function summarize(rows) {
     const out=Object.fromEntries(fields.map(k=>[k,0]));
@@ -54,7 +54,7 @@
     $("kpiKurang").textContent=fmt(s["Gizi Kurang"]);
     $("kpiBuruk").textContent=fmt(s["Gizi Buruk"]);
     const feature=selectedCode?featuresByCode[selectedCode]:null;
-    $("selectedPill").textContent=feature?(feature.properties.kelurahan||feature.properties.nama_objek||"Kelurahan terpilih"):"Seluruh Kota";
+    $("selectedPill").textContent=feature?(feature.properties.kelurahan||feature.properties.nama_objek||"Kelurahan terpilih"):(selectedDistrict==="all"?"Seluruh Kota":selectedDistrict);
   }
   function colorFor(value,max) {
     const t=max>0?Math.max(0,Math.min(1,value/max)):0;
@@ -84,7 +84,8 @@
     if(labelLayer)labelLayer.remove();
     labelLayer=L.layerGroup().addTo(map);
     const size=map.getSize(), midX=size.x/2;
-    const visibleFeatures=selectedCode?geojson.features.filter(f=>String(f.properties?.kode_desa||"")===selectedCode):geojson.features;
+    const districtFeatures=selectedDistrict==="all"?geojson.features:geojson.features.filter(f=>(f.properties?.kecamatan||"")===selectedDistrict);
+    const visibleFeatures=selectedCode?districtFeatures.filter(f=>String(f.properties?.kode_desa||"")===selectedCode):districtFeatures;
     const inside=[],outside=[];
     const escapeHtml=s=>String(s).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
     visibleFeatures.forEach(feature=>{
@@ -154,8 +155,9 @@
   function redrawMap() {
     if(layer)layer.remove();
     if(labelLayer)labelLayer.remove();
-    layer=L.geoJSON(geojson,{style:styleFeature,onEachFeature}).addTo(map);
-    if(!selectedCode)map.fitBounds(layer.getBounds(),{padding:[28,28]});
+    const districtFeatures=selectedDistrict==="all"?geojson.features:geojson.features.filter(f=>(f.properties?.kecamatan||"")===selectedDistrict);
+    layer=L.geoJSON({...geojson,features:districtFeatures},{style:styleFeature,onEachFeature}).addTo(map);
+    if(!selectedCode&&districtFeatures.length)map.fitBounds(layer.getBounds(),{padding:[28,28]});
     else {
       const feature=featuresByCode[selectedCode];
       if(feature)map.fitBounds(L.geoJSON(feature).getBounds(),{padding:[60,60],maxZoom:13});
@@ -187,7 +189,8 @@
       $("yearFilter").addEventListener("change",()=>{redrawMap();updateCards();});
       $("monthFilter").addEventListener("change",()=>{redrawMap();updateCards();});
       $("mapMetric").addEventListener("change",redrawMap);
-      $("resetBtn").addEventListener("click",()=>{selectedCode=null;redrawMap();updateCards();});
+      $("districtFilter").addEventListener("change",()=>{selectedDistrict=$("districtFilter").value;selectedCode=null;redrawMap();updateCards();});
+      $("resetBtn").addEventListener("click",()=>{selectedCode=null;selectedDistrict="all";$("districtFilter").value="all";redrawMap();updateCards();});
       window.addEventListener("resize",()=>map.invalidateSize());
       if(cfg.REFRESH_MINUTES>0&&cfg.SHEET_CSV_URL) {
         setInterval(async()=>{
