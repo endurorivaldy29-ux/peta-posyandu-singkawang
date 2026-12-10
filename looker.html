@@ -7,7 +7,7 @@
   <title>Peta Posyandu Kota Singkawang | Looker Studio</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   <link rel="stylesheet" href="./styles.css">
-  <link rel="stylesheet" href="./looker.css?v=20261210-labels4">
+  <link rel="stylesheet" href="./looker.css?v=20261210-district1">
 </head>
 <body class="looker-page">
   <header class="topbar">
@@ -35,6 +35,16 @@
             <option value="7">Juli</option><option value="8">Agustus</option>
             <option value="9">September</option><option value="10">Oktober</option>
             <option value="11">November</option><option value="12">Desember</option>
+          </select>
+        </label>
+        <label for="districtFilter">Kecamatan
+          <select id="districtFilter">
+            <option value="all">Seluruh Kecamatan</option>
+            <option value="Singkawang Barat">Singkawang Barat</option>
+            <option value="Singkawang Tengah">Singkawang Tengah</option>
+            <option value="Singkawang Timur">Singkawang Timur</option>
+            <option value="Singkawang Utara">Singkawang Utara</option>
+            <option value="Singkawang Selatan">Singkawang Selatan</option>
           </select>
         </label>
         <label for="mapMetric">Indikator warna peta
@@ -78,6 +88,6 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
   <script src="./config.js"></script>
-  <script src="./looker.js?v=20261210-labels4"></script>
+  <script src="./looker.js?v=20261210-district1"></script>
 </body>
 </html>
