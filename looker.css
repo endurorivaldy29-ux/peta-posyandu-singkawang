@@ -1,0 +1,11 @@
+.looker-page{min-height:100vh}
+.looker-content{max-width:1600px;padding-top:20px}
+.looker-toolbar{align-items:end}
+.looker-actions{display:flex;align-items:center;gap:10px}
+.looker-kpis{grid-template-columns:repeat(5,minmax(0,1fr))}
+.looker-map-panel{margin-bottom:14px}
+.looker-map-panel .panel-head{margin-bottom:14px}
+#map{height:clamp(420px,62vh,760px);min-height:420px;border-radius:11px;background:#edf4f1;z-index:1}
+.looker-page footer{padding:12px 0}
+@media(max-width:900px){.looker-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.looker-toolbar{align-items:stretch;flex-direction:column}.looker-actions{justify-content:space-between}}
+@media(max-width:560px){.looker-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.looker-actions{align-items:stretch;flex-direction:column}.looker-actions .btn-ghost{width:100%}#map{height:58vh;min-height:380px}}
