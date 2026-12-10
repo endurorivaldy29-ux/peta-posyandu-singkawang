@@ -152,3 +152,7 @@
  .looker-page .topbar .subhead{font-size:9px}
  .looker-page .header-meta{display:none}
 }
+/* Legenda gradasi peta diselaraskan dengan tema biru-cyan dashboard */
+.looker-page .grad{
+  background:linear-gradient(90deg,#e8f5fb 0%,#b9e1f0 25%,#79c7df 50%,#299bc5 75%,#07558b 100%);
+}
