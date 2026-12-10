@@ -86,60 +86,39 @@
     const size=map.getSize(), midX=size.x/2;
     const districtFeatures=selectedDistrict==="all"?geojson.features:geojson.features.filter(f=>(f.properties?.kecamatan||"")===selectedDistrict);
     const visibleFeatures=selectedCode?districtFeatures.filter(f=>String(f.properties?.kode_desa||"")===selectedCode):districtFeatures;
-    const inside=[],outside=[];
     const escapeHtml=s=>String(s).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
-    visibleFeatures.forEach(feature=>{
+    const items=visibleFeatures.map(feature=>{
       const p=feature.properties||{};
-      const name=String(p.kelurahan||p.nama_objek||"Kelurahan");
       const bounds=L.geoJSON(feature).getBounds();
-      const sw=map.latLngToLayerPoint(bounds.getSouthWest());
-      const ne=map.latLngToLayerPoint(bounds.getNorthEast());
-      const w=Math.abs(ne.x-sw.x),h=Math.abs(sw.y-ne.y);
       const center=map.latLngToLayerPoint(bounds.getCenter());
-      const labelW=Math.max(58,Math.min(112,name.length*6.4+16));
-      const item={name,center,labelW,feature};
-      // Put labels inside roomy polygons; reserve narrow/small polygons for nearby callouts.
-      if(w>=labelW+10&&h>=25)inside.push(item);
-      else outside.push(item);
+      return {name:String(p.kelurahan||p.nama_objek||"Kelurahan"),center};
     });
-    inside.forEach(item=>{
-      const width=Math.ceil(item.labelW);
-      L.marker(map.layerPointToLatLng(item.center),{
-        interactive:false,keyboard:false,
-        icon:L.divIcon({
-          className:"village-label-inside",
-          html:'<span class="village-name-chip">'+escapeHtml(item.name)+'</span>',
-          iconSize:[width,22],iconAnchor:[width/2,11]
-        })
-      }).addTo(labelLayer);
-    });
-    // Small polygons get short, close-by callouts. Distribute callouts vertically
-    // and use a two-segment leader so neighbouring labels do not collide.
+    // Semua nama diletakkan pada ujung garis penunjuk. Posisi vertikal dibagi rata
+    // pada kolom kiri/kanan supaya label tidak saling menimpa.
     ["left","right"].forEach(side=>{
-      const group=outside.filter(item=>(item.center.x<midX?"left":"right")===side)
+      const group=items.filter(item=>(item.center.x<midX?"left":"right")===side)
         .sort((a,b)=>a.center.y-b.center.y);
       if(!group.length)return;
-      const labelW=112,labelH=22;
-      const minY=labelH/2+8,maxY=size.y-labelH/2-8;
-      const spacing=Math.min(27,Math.max(22,(maxY-minY)/Math.max(1,group.length-1)));
-      group.forEach((item,i)=>item.labelY=Math.max(minY,Math.min(maxY,item.center.y)));
-      for(let i=1;i<group.length;i++)group[i].labelY=Math.max(group[i].labelY,group[i-1].labelY+spacing);
-      if(group[group.length-1].labelY>maxY){
-        const shift=group[group.length-1].labelY-maxY;
-        group.forEach(item=>item.labelY-=shift);
-      }
-      group.forEach((item,i)=>{
-        const isLeft=side==="left";
-        const x=isLeft?Math.max(8,item.center.x-76):Math.min(size.x-8,item.center.x+76);
-        const labelPoint=L.point(x,item.labelY);
-        const labelEdgeX=isLeft?x+labelW:x-labelW;
-        const elbowX=isLeft?Math.min(item.center.x-10,labelEdgeX+10):Math.max(item.center.x+10,labelEdgeX-10);
+      const isLeft=side==="left";
+      const labelW=Math.min(126,Math.max(94,size.x*0.18));
+      const labelH=24;
+      const pad=7, minY=labelH/2+8, maxY=size.y-labelH/2-8;
+      const gap=group.length>1?(maxY-minY)/(group.length-1):0;
+      group.forEach((item,i)=>item.labelY=minY+i*gap);
+      group.forEach(item=>{
+        const labelX=isLeft?pad:size.x-pad;
+        const labelEdgeX=isLeft?labelX+labelW:labelX-labelW;
+        const labelPoint=L.point(labelX,item.labelY);
+        const edge=map.layerPointToLatLng(L.point(labelEdgeX,item.labelY));
         const anchor=map.layerPointToLatLng(item.center);
+        // Garis siku berakhir tepat di tepi kotak nama kelurahan.
+        const elbowX=isLeft
+          ? Math.max(item.center.x+8,Math.min(labelEdgeX-10,(item.center.x+labelEdgeX)/2))
+          : Math.min(item.center.x-8,Math.max(labelEdgeX+10,(item.center.x+labelEdgeX)/2));
         const elbow1=map.layerPointToLatLng(L.point(elbowX,item.center.y));
         const elbow2=map.layerPointToLatLng(L.point(elbowX,item.labelY));
-        const edge=map.layerPointToLatLng(L.point(labelEdgeX,item.labelY));
         L.polyline([anchor,elbow1,elbow2,edge],{
-          color:"#286b91",weight:1,opacity:.72,interactive:false
+          color:"#07558b",weight:1.35,opacity:.9,interactive:false
         }).addTo(labelLayer);
         L.marker(map.layerPointToLatLng(labelPoint),{
           interactive:false,keyboard:false,
