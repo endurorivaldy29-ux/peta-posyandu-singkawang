@@ -84,7 +84,8 @@
     if(labelLayer)labelLayer.remove();
     labelLayer=L.layerGroup().addTo(map);
     const size=map.getSize(), centerX=size.x/2;
-    const entries=geojson.features.map(feature=>{
+    const visibleFeatures=selectedCode?geojson.features.filter(f=>String(f.properties?.kode_desa||"")===selectedCode):geojson.features;
+    const entries=visibleFeatures.map(feature=>{
       const p=feature.properties||{};
       const code=String(p.kode_desa||"");
       const bounds=L.geoJSON(feature).getBounds();
