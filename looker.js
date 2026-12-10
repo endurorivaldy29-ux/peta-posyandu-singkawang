@@ -148,6 +148,7 @@
       const sheetUrl=String(cfg.SHEET_CSV_URL||"");
       $("dataStatus").textContent=sheetUrl.includes("docs.google.com")?"Data Google Sheets":"Data sumber dashboard";
       map=L.map("map",{scrollWheelZoom:false,zoomControl:true});
+      map.on("zoomend moveend",()=>drawOutsideLabels());
       L.tileLayer("https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png?key=cb1_5ngd_1_a14066f0d70a17b3a69ae5cb",{
         attribution:'&copy; OpenStreetMap &copy; CARTO',subdomains:"abcd",maxZoom:19
       }).addTo(map);
