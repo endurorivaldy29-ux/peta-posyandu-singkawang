@@ -58,7 +58,7 @@
   }
   function colorFor(value,max) {
     const t=max>0?Math.max(0,Math.min(1,value/max)):0;
-    const colors=["#e8f5fb","#b9e1f0","#79c7df","#299bc5","#07558b"];
+    const colors=["#dceff8","#a9d6eb","#6db8d8","#2e8dbb","#07558b"];
     return colors[Math.min(4,Math.floor(t*5))];
   }
   function styleFeature(feature) {
@@ -69,6 +69,7 @@
     const selected=code===selectedCode, value=row?row[metric]||0:0;
     return {color:selected?"#e6a321":"#286b91",weight:selected?3.5:1.5,opacity:1,fillColor:selected?"#ffdc72":colorFor(value,max),fillOpacity:selected ? 0.92 : 0.78};
   }
+  let labelLayer=null;
   function onEachFeature(feature,lyr) {
     const p=feature.properties, code=String(p.kode_desa||"");
     featuresByCode[code]=feature;
@@ -78,14 +79,57 @@
       redrawMap(); updateCards();
     });
   }
+  function drawOutsideLabels() {
+    if(!map||!layer)return;
+    if(labelLayer)labelLayer.remove();
+    labelLayer=L.layerGroup().addTo(map);
+    const size=map.getSize(), centerX=size.x/2;
+    const entries=geojson.features.map(feature=>{
+      const p=feature.properties||{};
+      const code=String(p.kode_desa||"");
+      const bounds=L.geoJSON(feature).getBounds();
+      const anchor=map.latLngToLayerPoint(bounds.getCenter());
+      return {feature,code,name:String(p.kelurahan||p.nama_objek||"Kelurahan"),anchor,side:anchor.x<centerX?"left":"right"};
+    });
+    ["left","right"].forEach(side=>{
+      const group=entries.filter(x=>x.side===side).sort((a,b)=>a.anchor.y-b.anchor.y);
+      const top=18,bottom=size.y-18,gap=Math.min(25,Math.max(17,(bottom-top)/Math.max(1,group.length-1)));
+      group.forEach((item,i)=>item.labelY=Math.max(top,Math.min(bottom,item.anchor.y)));
+      for(let i=1;i<group.length;i++)group[i].labelY=Math.max(group[i].labelY,group[i-1].labelY+gap);
+      if(group.length&&group[group.length-1].labelY>bottom){
+        const shift=group[group.length-1].labelY-bottom;
+        group.forEach(x=>x.labelY-=shift);
+      }
+      group.forEach(item=>{
+        const labelX=side==="left"?8:size.x-8;
+        const labelPoint=L.point(labelX,item.labelY);
+        const labelLatLng=map.layerPointToLatLng(labelPoint);
+        const lineEnd=map.layerPointToLatLng(L.point(side==="left"?labelX+108:labelX-108,item.labelY));
+        L.polyline([map.layerPointToLatLng(item.anchor),lineEnd],{
+          color:"#286b91",weight:1,opacity:.62,dashArray:"3 3",interactive:false
+        }).addTo(labelLayer);
+        const label=L.marker(labelLatLng,{
+          interactive:false,keyboard:false,
+          icon:L.divIcon({
+            className:"village-label-wrap "+side,
+            html:'<span class="village-label">'+item.name+'</span>',
+            iconSize:[112,20],iconAnchor:side==="left"?[0,10]:[112,10]
+          })
+        });
+        label.addTo(labelLayer);
+      });
+    });
+  }
   function redrawMap() {
     if(layer)layer.remove();
+    if(labelLayer)labelLayer.remove();
     layer=L.geoJSON(geojson,{style:styleFeature,onEachFeature}).addTo(map);
-    if(!selectedCode)map.fitBounds(layer.getBounds(),{padding:[18,18]});
+    if(!selectedCode)map.fitBounds(layer.getBounds(),{padding:[105,105]});
     else {
       const feature=featuresByCode[selectedCode];
-      if(feature)map.fitBounds(L.geoJSON(feature).getBounds(),{padding:[35,35],maxZoom:13});
+      if(feature)map.fitBounds(L.geoJSON(feature).getBounds(),{padding:[55,55],maxZoom:13});
     }
+    map.whenReady(()=>setTimeout(drawOutsideLabels,80));
   }
   function populateYears() {
     const years=[...new Set(allRows.map(r=>r.Tahun).filter(Boolean))].sort((a,b)=>b-a);
