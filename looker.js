@@ -64,7 +64,7 @@
     const values=rowsByVillage().map(x=>x[$("mapMetric").value]||0);
     const max=Math.max(1,...values), metric=$("mapMetric").value;
     const selected=code===selectedCode, value=row?row[metric]||0:0;
-    return {color:selected?"#e58c3e":"#477c70",weight:selected?4:1.4,opacity:1,fillColor:selected?"#f0a75d":colorFor(value,max),fillOpacity:selected?.88:.72};
+    return {color:selected?"#e58c3e":"#477c70",weight:selected?4:1.4,opacity:1,fillColor:selected?"#f0a75d":colorFor(value,max),fillOpacity:selected ? 0.88 : 0.72};
   }
   function onEachFeature(feature,lyr) {
     const p=feature.properties, code=String(p.kode_desa||"");
