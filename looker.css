@@ -324,3 +324,28 @@
  .looker-page .village-label-wrap{width:88px!important}
  .looker-page .village-label{max-width:82px!important;font-size:8px!important;padding:2px 4px!important}
 }
+
+/* Label kelurahan hanya tampil saat satu kecamatan dipilih, di dalam poligon */
+.looker-page .village-label-inside{
+  display:flex!important;
+  align-items:center;
+  justify-content:center;
+  background:transparent!important;
+  border:0!important;
+  pointer-events:none!important;
+  z-index:760!important;
+}
+.looker-page .village-name-chip{
+  display:inline-block;
+  padding:2px 5px;
+  border-radius:4px;
+  background:rgba(255,255,255,.94);
+  border:1px solid rgba(7,81,141,.55);
+  box-shadow:0 1px 3px rgba(7,55,90,.16);
+  color:#064f83;
+  font-weight:800;
+  line-height:1.1;
+  text-align:center;
+  white-space:normal;
+  overflow-wrap:anywhere;
+}
