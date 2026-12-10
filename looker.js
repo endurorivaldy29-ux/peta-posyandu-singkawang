@@ -89,35 +89,35 @@
       const p=feature.properties||{};
       const code=String(p.kode_desa||"");
       const bounds=L.geoJSON(feature).getBounds();
-      const anchor=map.latLngToLayerPoint(bounds.getCenter());
-      return {feature,code,name:String(p.kelurahan||p.nama_objek||"Kelurahan"),anchor,side:anchor.x<centerX?"left":"right"};
+      const center=map.latLngToLayerPoint(bounds.getCenter());
+      return {code,name:String(p.kelurahan||p.nama_objek||"Kelurahan"),center,side:center.x<centerX?"left":"right"};
     });
+    const labelWidth=142, labelHeight=24, outerPad=12, top=labelHeight/2+12, bottom=size.y-labelHeight/2-12;
     ["left","right"].forEach(side=>{
-      const group=entries.filter(x=>x.side===side).sort((a,b)=>a.anchor.y-b.anchor.y);
-      const top=18,bottom=size.y-18,gap=Math.min(25,Math.max(17,(bottom-top)/Math.max(1,group.length-1)));
-      group.forEach((item,i)=>item.labelY=Math.max(top,Math.min(bottom,item.anchor.y)));
-      for(let i=1;i<group.length;i++)group[i].labelY=Math.max(group[i].labelY,group[i-1].labelY+gap);
-      if(group.length&&group[group.length-1].labelY>bottom){
-        const shift=group[group.length-1].labelY-bottom;
-        group.forEach(x=>x.labelY-=shift);
-      }
-      group.forEach(item=>{
-        const labelX=side==="left"?8:size.x-8;
-        const labelPoint=L.point(labelX,item.labelY);
-        const labelLatLng=map.layerPointToLatLng(labelPoint);
-        const lineEnd=map.layerPointToLatLng(L.point(side==="left"?labelX+108:labelX-108,item.labelY));
-        L.polyline([map.layerPointToLatLng(item.anchor),lineEnd],{
-          color:"#286b91",weight:1,opacity:.62,dashArray:"3 3",interactive:false
+      const group=entries.filter(x=>x.side===side).sort((a,b)=>a.center.y-b.center.y);
+      if(!group.length)return;
+      const step=group.length===1?0:(bottom-top)/(group.length-1);
+      group.forEach((item,i)=>item.labelY=top+i*step);
+      group.forEach((item,i)=>{
+        const isLeft=side==="left";
+        const labelX=isLeft?outerPad:size.x-outerPad;
+        const labelEdgeX=isLeft?labelX+labelWidth:labelX-labelWidth;
+        const laneX=isLeft?labelEdgeX+8+(i%3)*5:labelEdgeX-8-(i%3)*5;
+        const anchor=map.layerPointToLatLng(item.center);
+        const elbowA=map.layerPointToLatLng(L.point(laneX,item.center.y));
+        const elbowB=map.layerPointToLatLng(L.point(laneX,item.labelY));
+        const labelEdge=map.layerPointToLatLng(L.point(labelEdgeX,item.labelY));
+        L.polyline([anchor,elbowA,elbowB,labelEdge],{
+          color:"#286b91",weight:1.15,opacity:.78,interactive:false
         }).addTo(labelLayer);
-        const label=L.marker(labelLatLng,{
+        L.marker(map.layerPointToLatLng(L.point(labelX,item.labelY)),{
           interactive:false,keyboard:false,
           icon:L.divIcon({
             className:"village-label-wrap "+side,
             html:'<span class="village-label">'+item.name+'</span>',
-            iconSize:[112,20],iconAnchor:side==="left"?[0,10]:[112,10]
+            iconSize:[labelWidth,labelHeight],iconAnchor:isLeft?[0,labelHeight/2]:[labelWidth,labelHeight/2]
           })
-        });
-        label.addTo(labelLayer);
+        }).addTo(labelLayer);
       });
     });
   }
@@ -125,10 +125,10 @@
     if(layer)layer.remove();
     if(labelLayer)labelLayer.remove();
     layer=L.geoJSON(geojson,{style:styleFeature,onEachFeature}).addTo(map);
-    if(!selectedCode)map.fitBounds(layer.getBounds(),{padding:[105,105]});
+    if(!selectedCode)map.fitBounds(layer.getBounds(),{paddingTopLeft:[160,48],paddingBottomRight:[160,48]});
     else {
       const feature=featuresByCode[selectedCode];
-      if(feature)map.fitBounds(L.geoJSON(feature).getBounds(),{padding:[55,55],maxZoom:13});
+      if(feature)map.fitBounds(L.geoJSON(feature).getBounds(),{padding:[90,165],maxZoom:13});
     }
     map.whenReady(()=>setTimeout(drawOutsideLabels,80));
   }
