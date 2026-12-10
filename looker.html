@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0d6257">
+  <title>Peta Posyandu Kota Singkawang | Looker Studio</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./looker.css">
+</head>
+<body class="looker-page">
+  <header class="topbar">
+    <div class="brand-mark">✚</div>
+    <div class="brand-copy">
+      <div class="eyebrow">DINAS KESEHATAN DAN KELUARGA BERENCANA KOTA SINGKAWANG</div>
+      <h1 id="appTitle">Peta Posyandu Kota Singkawang</h1>
+      <div class="subhead">Pemantauan indikator Posyandu berdasarkan wilayah</div>
+    </div>
+    <div class="header-meta"><span class="live-dot"></span><span id="dataStatus">Memuat data…</span></div>
+  </header>
+
+  <main class="page looker-content">
+    <section class="toolbar looker-toolbar">
+      <div class="filters">
+        <label for="yearFilter">Tahun
+          <select id="yearFilter"><option value="2026">2026</option></select>
+        </label>
+        <label for="monthFilter">Bulan
+          <select id="monthFilter">
+            <option value="all">Semua bulan</option>
+            <option value="1">Januari</option><option value="2">Februari</option>
+            <option value="3">Maret</option><option value="4">April</option>
+            <option value="5">Mei</option><option value="6">Juni</option>
+            <option value="7">Juli</option><option value="8">Agustus</option>
+            <option value="9">September</option><option value="10">Oktober</option>
+            <option value="11">November</option><option value="12">Desember</option>
+          </select>
+        </label>
+        <label for="mapMetric">Indikator warna peta
+          <select id="mapMetric">
+            <option value="Ditimbang">Jumlah Ditimbang</option>
+            <option value="Tidak_Ditimbang">Tidak Ditimbang</option>
+            <option value="Stunting">Stunting</option>
+            <option value="Gizi Kurang">Gizi Kurang</option>
+            <option value="Gizi Buruk">Gizi Buruk</option>
+          </select>
+        </label>
+      </div>
+      <div class="looker-actions">
+        <span class="pill" id="selectedPill">Seluruh Kota</span>
+        <button id="resetBtn" class="btn-ghost" type="button">Tampilkan seluruh kota</button>
+      </div>
+    </section>
+
+    <section class="kpis looker-kpis" aria-label="Indikator Posyandu">
+      <article class="kpi"><div class="kpi-label">Balita ditimbang</div><div class="kpi-value" id="kpiDitimbang">—</div><div class="kpi-foot">Jumlah pada periode terpilih</div></article>
+      <article class="kpi"><div class="kpi-label">Tidak ditimbang</div><div class="kpi-value" id="kpiTidak">—</div><div class="kpi-foot">Jumlah pada periode terpilih</div></article>
+      <article class="kpi"><div class="kpi-label">Stunting</div><div class="kpi-value" id="kpiStunting">—</div><div class="kpi-foot">Jumlah tercatat</div></article>
+      <article class="kpi"><div class="kpi-label">Gizi kurang</div><div class="kpi-value" id="kpiKurang">—</div><div class="kpi-foot">Jumlah tercatat</div></article>
+      <article class="kpi"><div class="kpi-label">Gizi buruk</div><div class="kpi-value" id="kpiBuruk">—</div><div class="kpi-foot">Jumlah tercatat</div></article>
+    </section>
+
+    <section class="panel looker-map-panel">
+      <div class="panel-head">
+        <div>
+          <div class="eyebrow">SEBARAN WILAYAH</div>
+          <h2>Peta Kelurahan Kota Singkawang</h2>
+          <p>Klik poligon kelurahan untuk melihat indikator wilayah tersebut. Klik kembali untuk membatalkan pilihan.</p>
+        </div>
+      </div>
+      <div id="map" role="application" aria-label="Peta interaktif kelurahan Kota Singkawang"></div>
+      <div class="map-legend"><span>Rendah</span><i class="grad"></i><span>Tinggi</span><span class="legend-selected">Kelurahan terpilih</span></div>
+    </section>
+    <footer>Dashboard Posyandu · Dinas Kesehatan dan Keluarga Berencana Kota Singkawang</footer>
+  </main>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+  <script src="./config.js"></script>
+  <script src="./looker.js"></script>
+</body>
+</html>
