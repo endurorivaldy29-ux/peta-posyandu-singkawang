@@ -83,39 +83,69 @@
     if(!map||!layer)return;
     if(labelLayer)labelLayer.remove();
     labelLayer=L.layerGroup().addTo(map);
-    const size=map.getSize(), centerX=size.x/2;
+    const size=map.getSize(), midX=size.x/2;
     const visibleFeatures=selectedCode?geojson.features.filter(f=>String(f.properties?.kode_desa||"")===selectedCode):geojson.features;
-    const entries=visibleFeatures.map(feature=>{
+    const inside=[],outside=[];
+    const escapeHtml=s=>String(s).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+    visibleFeatures.forEach(feature=>{
       const p=feature.properties||{};
-      const code=String(p.kode_desa||"");
+      const name=String(p.kelurahan||p.nama_objek||"Kelurahan");
       const bounds=L.geoJSON(feature).getBounds();
+      const sw=map.latLngToLayerPoint(bounds.getSouthWest());
+      const ne=map.latLngToLayerPoint(bounds.getNorthEast());
+      const w=Math.abs(ne.x-sw.x),h=Math.abs(sw.y-ne.y);
       const center=map.latLngToLayerPoint(bounds.getCenter());
-      return {code,name:String(p.kelurahan||p.nama_objek||"Kelurahan"),center,side:center.x<centerX?"left":"right"};
+      const labelW=Math.max(58,Math.min(112,name.length*6.4+16));
+      const item={name,center,labelW,feature};
+      // Put labels inside roomy polygons; reserve narrow/small polygons for nearby callouts.
+      if(w>=labelW+10&&h>=25)inside.push(item);
+      else outside.push(item);
     });
-    const labelWidth=142, labelHeight=24, outerPad=12, top=labelHeight/2+12, bottom=size.y-labelHeight/2-12;
+    inside.forEach(item=>{
+      const width=Math.ceil(item.labelW);
+      L.marker(map.layerPointToLatLng(item.center),{
+        interactive:false,keyboard:false,
+        icon:L.divIcon({
+          className:"village-label-inside",
+          html:'<span class="village-name-chip">'+escapeHtml(item.name)+'</span>',
+          iconSize:[width,22],iconAnchor:[width/2,11]
+        })
+      }).addTo(labelLayer);
+    });
+    // Small polygons get short, close-by callouts. Distribute callouts vertically
+    // and use a two-segment leader so neighbouring labels do not collide.
     ["left","right"].forEach(side=>{
-      const group=entries.filter(x=>x.side===side).sort((a,b)=>a.center.y-b.center.y);
+      const group=outside.filter(item=>(item.center.x<midX?"left":"right")===side)
+        .sort((a,b)=>a.center.y-b.center.y);
       if(!group.length)return;
-      const step=group.length===1?0:(bottom-top)/(group.length-1);
-      group.forEach((item,i)=>item.labelY=top+i*step);
+      const labelW=112,labelH=22;
+      const minY=labelH/2+8,maxY=size.y-labelH/2-8;
+      const spacing=Math.min(27,Math.max(22,(maxY-minY)/Math.max(1,group.length-1)));
+      group.forEach((item,i)=>item.labelY=Math.max(minY,Math.min(maxY,item.center.y)));
+      for(let i=1;i<group.length;i++)group[i].labelY=Math.max(group[i].labelY,group[i-1].labelY+spacing);
+      if(group[group.length-1].labelY>maxY){
+        const shift=group[group.length-1].labelY-maxY;
+        group.forEach(item=>item.labelY-=shift);
+      }
       group.forEach((item,i)=>{
         const isLeft=side==="left";
-        const labelX=isLeft?outerPad:size.x-outerPad;
-        const labelEdgeX=isLeft?labelX+labelWidth:labelX-labelWidth;
-        const laneX=isLeft?labelEdgeX+8+(i%3)*5:labelEdgeX-8-(i%3)*5;
+        const x=isLeft?Math.max(8,item.center.x-76):Math.min(size.x-8,item.center.x+76);
+        const labelPoint=L.point(x,item.labelY);
+        const labelEdgeX=isLeft?x+labelW:x-labelW;
+        const elbowX=isLeft?Math.min(item.center.x-10,labelEdgeX+10):Math.max(item.center.x+10,labelEdgeX-10);
         const anchor=map.layerPointToLatLng(item.center);
-        const elbowA=map.layerPointToLatLng(L.point(laneX,item.center.y));
-        const elbowB=map.layerPointToLatLng(L.point(laneX,item.labelY));
-        const labelEdge=map.layerPointToLatLng(L.point(labelEdgeX,item.labelY));
-        L.polyline([anchor,elbowA,elbowB,labelEdge],{
-          color:"#286b91",weight:1.15,opacity:.78,interactive:false
+        const elbow1=map.layerPointToLatLng(L.point(elbowX,item.center.y));
+        const elbow2=map.layerPointToLatLng(L.point(elbowX,item.labelY));
+        const edge=map.layerPointToLatLng(L.point(labelEdgeX,item.labelY));
+        L.polyline([anchor,elbow1,elbow2,edge],{
+          color:"#286b91",weight:1,opacity:.72,interactive:false
         }).addTo(labelLayer);
-        L.marker(map.layerPointToLatLng(L.point(labelX,item.labelY)),{
+        L.marker(map.layerPointToLatLng(labelPoint),{
           interactive:false,keyboard:false,
           icon:L.divIcon({
             className:"village-label-wrap "+side,
-            html:'<span class="village-label">'+item.name+'</span>',
-            iconSize:[labelWidth,labelHeight],iconAnchor:isLeft?[0,labelHeight/2]:[labelWidth,labelHeight/2]
+            html:'<span class="village-label">'+escapeHtml(item.name)+'</span>',
+            iconSize:[labelW,labelH],iconAnchor:isLeft?[0,labelH/2]:[labelW,labelH/2]
           })
         }).addTo(labelLayer);
       });
@@ -125,10 +155,10 @@
     if(layer)layer.remove();
     if(labelLayer)labelLayer.remove();
     layer=L.geoJSON(geojson,{style:styleFeature,onEachFeature}).addTo(map);
-    if(!selectedCode)map.fitBounds(layer.getBounds(),{paddingTopLeft:[160,48],paddingBottomRight:[160,48]});
+    if(!selectedCode)map.fitBounds(layer.getBounds(),{padding:[28,28]});
     else {
       const feature=featuresByCode[selectedCode];
-      if(feature)map.fitBounds(L.geoJSON(feature).getBounds(),{padding:[90,165],maxZoom:13});
+      if(feature)map.fitBounds(L.geoJSON(feature).getBounds(),{padding:[60,60],maxZoom:13});
     }
     map.whenReady(()=>setTimeout(drawOutsideLabels,80));
   }
