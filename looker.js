@@ -133,7 +133,7 @@
   }
   async function init() {
     try {
-      $("appTitle").textContent="DASHBOARD PETA POSYANDU";
+      $("appTitle").textContent="DASHBOARD STATUS GIZI";
       [allRows,geojson]=await Promise.all([
         loadRows(),
         fetch(cfg.GEOJSON_URL).then(r=>{if(!r.ok)throw new Error("GeoJSON kelurahan tidak dapat dimuat.");return r.json();})
