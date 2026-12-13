@@ -7,6 +7,6 @@ window.APP_CONFIG = {
   YEAR: 2026,
   GEOJSON_URL: "./data/kelurahan_singkawang.geojson",
   SAMPLE_CSV_URL: "./data/data_posyandu_contoh.csv",
-  SHEET_CSV_URL: "https://docs.google.com/spreadsheets/d/e/2PACX-1vT20cpnm8siVxqfn0q1sq93UUfqVpTea_Ir1QnOdSXtUDAxqBASOpFWBoaOEhN8kSQgSuBrMXDgFaw5/pubhtml", // contoh: https://docs.google.com/spreadsheets/d/e/....../pub?output=csv
+  SHEET_CSV_URL: "https://docs.google.com/spreadsheets/d/e/2PACX-1vT20cpnm8siVxqfn0q1sq93UUfqVpTea_Ir1QnOdSXtUDAxqBASOpFWBoaOEhN8kSQgSuBrMXDgFaw5/pub?output=csv", // contoh: https://docs.google.com/spreadsheets/d/e/....../pub?output=csv
   REFRESH_MINUTES: 15
 };
